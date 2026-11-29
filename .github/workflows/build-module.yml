@@ -70,7 +70,7 @@ jobs:
 
   build:
     name: "v${{ matrix.build_env.tag }} - ${{ matrix.build_env.pkgarch}} :: ${{ matrix.build_env.target}}/${{ matrix.build_env.subtarget}} build"
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     needs: generate-config
     strategy:
       matrix:
@@ -169,8 +169,23 @@ jobs:
           echo "System install:"
           /usr/bin/install --version
           echo "=== END INSTALL CHECK ==="
+          
+          echo "=== INSTALL DIAGNOSTICS ==="
+          echo "PATH=$PATH"
+          echo "--- all install commands ---"
+          type -a install || true
+          echo "--- selected install ---"
+          command -v install
+          install --version 2>&1 || true
+          echo "--- /usr/bin/install ---"
+          /usr/bin/install --version 2>&1 || true
+          echo "--- ginstall ---"
+          command -v ginstall || true
+          ginstall --version 2>&1 || true
+          echo "=== END INSTALL DIAGNOSTICS ==="
 
           make defconfig
+
           
       - name: Build AmneziaWG packages
         run: |
