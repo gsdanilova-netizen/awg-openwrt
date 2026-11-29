@@ -111,8 +111,17 @@ jobs:
           SDK_DOWNLOAD_URL="https://downloads.openwrt.org/releases/${{ matrix.build_env.tag }}/targets/${{ matrix.build_env.target}}/${{ matrix.build_env.subtarget}}/${SDK_FILE}"
           echo "Downloading SDK: $SDK_DOWNLOAD_URL"
           
-          curl -fL --retry 8 --retry-all-errors --retry-delay 10 \
-             -o "$SDK_FILE" "$SDK_DOWNLOAD_URL"
+          SDK_BASE="https://downloads.openwrt.org"
+          SDK_PATH="releases/23.05.4/targets/ramips/mt7621/${SDK_FILE}"
+
+          if ! curl -fL --retry 3 --retry-all-errors --retry-delay 10 \
+            -o "$SDK_FILE" "${SDK_BASE}/${SDK_PATH}"; then
+
+             echo "Primary server failed. Trying OpenWrt archive mirror..."
+
+             curl -fL --retry 3 --retry-all-errors --retry-delay 10 \
+             -o "$SDK_FILE" "https://archive.openwrt.org/${SDK_PATH}"
+          fi
           
           # Extract based on file extension
           if [[ "$SDK_FILE" == *.tar.zst ]]; then
