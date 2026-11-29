@@ -154,9 +154,17 @@ jobs:
           echo "CONFIG_PACKAGE_amneziawg-tools=y" >> .config
           echo "CONFIG_PACKAGE_luci-proto-amneziawg=y" >> .config
           echo "CONFIG_PACKAGE_luci-i18n-amneziawg-ru=y" >> .config
-          
-          make defconfig
+          echo "=== INSTALL DIAGNOSTICS ==="
+          echo "PATH=$PATH"
+          type -a install || true
+          command -v install || true
+          install --version || true
+          /usr/bin/install --version || true
+          ls -l /usr/bin/install || true
+          echo "=== END DIAGNOSTICS ==="
 
+          make defconfig
+          
       - name: Build AmneziaWG packages
         run: |
           # Find SDK directory
