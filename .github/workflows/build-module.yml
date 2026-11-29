@@ -151,18 +151,15 @@ jobs:
           cp -r "$WORKSPACE_DIR/luci-proto-amneziawg" package/
           
           # Configure packages to build
-          echo "CONFIG_PACKAGE_kmod-amneziawg=m" > .config
-          echo "CONFIG_PACKAGE_amneziawg-tools=y" >> .config
-          echo "CONFIG_PACKAGE_luci-proto-amneziawg=y" >> .config
-          echo "CONFIG_PACKAGE_luci-i18n-amneziawg-ru=y" >> .config
-          echo "=== INSTALL DIAGNOSTICS ==="
-          echo "PATH=$PATH"
-          type -a install || true
-          command -v install || true
-          install --version || true
-          /usr/bin/install --version || true
-          ls -l /usr/bin/install || true
-          echo "=== END DIAGNOSTICS ==="
+          echo "=== INSTALL CHECK ==="
+          export PATH="/usr/bin:/bin:$PATH"
+          hash -r
+          echo "Selected install:"
+          command -v install
+          install --version
+          echo "System install:"
+          /usr/bin/install --version
+          echo "=== END INSTALL CHECK ==="
 
           make defconfig
           
