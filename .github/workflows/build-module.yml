@@ -213,6 +213,28 @@ jobs:
           echo "Build completed. Checking for built packages..."
           find bin/ -name "*.?pk" | grep -E "(amneziawg|luci-proto-amneziawg|luci-i18n-amneziawg)" | head -10
 
+      - name: Verify AmneziaWG kernel module
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          SDK_DIR=$(find . -maxdepth 1 -name "openwrt-sdk-*" -type d | head -n1)
+          KMOD_IPK=$(find "$SDK_DIR/bin/targets" -name 'kmod-amneziawg*.ipk' | head -n1)
+
+          if [ -z "$KMOD_IPK" ]; then
+            echo "ERROR: kmod-amneziawg.ipk not found"
+            exit 1
+          fi
+
+          echo "Checking: $KMOD_IPK"
+          echo "=== IPK CONTENTS ==="
+          ar t "$KMOD_IPK"
+
+          echo "=== MODULE FILE ==="
+          ar p "$KMOD_IPK" data.tar.gz | tar -tzf - | grep -E '(^|/)amneziawg\.ko$'
+
+          echo "=== MODULE VERIFICATION PASSED ==="
+
       - name: Prepare artifacts
         run: |
           # Find SDK directory
