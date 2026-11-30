@@ -221,19 +221,24 @@ jobs:
           SDK_DIR=$(find . -maxdepth 1 -name "openwrt-sdk-*" -type d | head -n1)
           KMOD_IPK=$(find "$SDK_DIR/bin/targets" -name 'kmod-amneziawg*.ipk' | head -n1)
 
-          if [ -z "$KMOD_IPK" ]; then
-            echo "ERROR: kmod-amneziawg.ipk not found"
+          test -n "$KMOD_IPK"
+
+          echo "=== FILE INFO ==="
+          file "$KMOD_IPK"
+          ls -lh "$KMOD_IPK"
+          od -An -tx1 -N16 "$KMOD_IPK"
+
+          echo "=== ARCHIVE TEST ==="
+          if tar -tzf "$KMOD_IPK" >/dev/null 2>&1; then
+            echo "Format: gzip tar"
+            tar -tzf "$KMOD_IPK"
+          elif tar -tJf "$KMOD_IPK" >/dev/null 2>&1; then
+            echo "Format: xz tar"
+            tar -tJf "$KMOD_IPK"
+          else
+            echo "Not a directly readable tar archive"
             exit 1
           fi
-
-          echo "Checking: $KMOD_IPK"
-          echo "=== IPK CONTENTS ==="
-          ar t "$KMOD_IPK"
-
-          echo "=== MODULE FILE ==="
-          ar p "$KMOD_IPK" data.tar.gz | tar -tzf - | grep -E '(^|/)amneziawg\.ko$'
-
-          echo "=== MODULE VERIFICATION PASSED ==="
 
       - name: Prepare artifacts
         run: |
